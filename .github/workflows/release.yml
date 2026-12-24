@@ -35,8 +35,19 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build dpkg-dev libasound2-dev libx11-dev libxrandr-dev libxi-dev libgl1-dev libglu1-dev libxcursor-dev libxinerama-dev libwayland-dev libxkbcommon-dev
-
+          sudo apt-get install -y \
+            ninja-build \
+            dpkg-dev \
+            libasound2-dev \
+            libx11-dev \
+            libxrandr-dev \
+            libxi-dev \
+            libgl-dev \
+            libglu1-mesa-dev \
+            libxcursor-dev \
+            libxinerama-dev \
+            libwayland-dev \
+            libxkbcommon-dev
       - name: Install macOS dependencies
         if: runner.os == 'macOS'
         run: brew install ninja
@@ -51,7 +62,12 @@ jobs:
 
       - name: Build
         run: cmake --build build --config Release --parallel
-
+      - name: Install NSIS (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          choco install nsis -y --no-progress
+          echo "C:\Program Files (x86)\NSIS" >> $env:GITHUB_PATH
+          & "C:\Program Files (x86)\NSIS\makensis.exe" /VERSION
       - name: Package with CPack
         working-directory: build
         run: cpack -C Release -G "${{ matrix.cpack_generators }}"
